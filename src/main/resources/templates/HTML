@@ -1,0 +1,313 @@
+login.html
+----------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login | E-commerce</title>
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"&gt;
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+<h2 class="text-center">Login</h2>
+<form method="post" action="/login" class="col-md-6 offset-md-3">
+<div class="form-group mb-3">
+<label>Email</label>
+<input type="text" name="username" class="form-control" required>
+</div>
+<div class="form-group mb-3">
+<label>Password</label>
+<input type="password" name="password" class="form-control" required>
+</div>
+<button class="btn btn-primary w-100">Login</button>
+</form>
+<p class="text-center mt-3">Don't have an account? <a href="/register">Register</a></p>
+</div>
+</body>
+</html>
+
+register.html
+--------------------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Register | E-commerce</title>
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"&gt;
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+<h2 class="text-center">Register</h2>
+<form method="post" action="/doRegister" class="col-md-6 offset-md-3">
+<div class="form-group mb-3">
+<label>Name</label>
+<input type="text" name="name" class="form-control" required>
+</div>
+<div class="form-group mb-3">
+<label>Email</label>
+<input type="email" name="email" class="form-control" required>
+</div>
+<div class="form-group mb-3">
+<label>Password</label>
+<input type="password" name="password" class="form-control" required>
+</div>
+<button class="btn btn-success w-100">Register</button>
+</form>
+<p class="text-center mt-3">Already have an account? <a href="/login">Login</a></p>
+</div>
+</body>
+</html>
+admin-dashboard.html
+------------------------------------
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"&gt;
+<html>
+<head>
+<title>Admin Dashboard</title>
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"&gt;
+</head>
+<body>
+<div class="container mt-4">
+<h2>Admin Dashboard</h2>
+<a href="/admin/product/add" class="btn btn-success mb-3">Add New Product</a>
+<a th:href="@{/admin/orders}" class="btn btn-primary mb-3">Customer Orders</a>
+<a th:href="@{/logout}" class="btn btn-danger mb-3">Logout</a>
+<br/>
+<br/>
+<table class="table table-bordered">
+<thead>
+<tr>
+<th>ID</th><th>Name</th><th>Price</th><th>Image</th><th>Stock</th><th>Actions</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="product : ${products}">
+<td th:text="${product.id}"></td>
+<td th:text="${product.name}"></td>
+<td th:text="${product.price}"></td>
+<td>
+<img th:src="@{/images/{img}(img=${product.imageName})}" width="100" height="80" class="img-thumbnail" />
+</td>
+<td th:text="${product.stock}"></td>
+<td>
+<a th:href="@{'/admin/product/edit/' + ${product.id}}" class="btn btn-primary btn-sm">Edit</a>
+<a th:href="@{'/admin/product/delete/' + ${product.id}}" class="btn btn-danger btn-sm">Delete</a>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</body>
+</html>
+
+user-dashboard.html
+-----------------------------------
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"&gt;
+<html>
+<head>
+<title>User Dashboard</title>
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"&gt;
+</head>
+<body>
+<div class="container mt-4">
+<h2>User Dashboard</h2>
+<a href="/user/cart" class="btn btn-warning float-end mb-3">🛒 View Cart</a><br/>
+<div class="row">
+<div class="col-md-4 mb-4" th:each="product : ${products}">
+<div class="card">
+<img th:src="@{'/images/' + ${product.imageName}}" class="card-img-top" width="100" height="80" >
+
+<div class="card-body">
+<h5 class="card-title" th:text="${product.name}"></h5>
+<p class="card-text" th:text="${product.description}"></p>
+<p><strong>₹</strong> <span th:text="${product.price}"></span></p>
+<!--<a th:href="@{'/user/add-to-cart/' + ${product.id}}" class="btn btn-success w-100">Add to Cart</a> -->
+
+
+
+<!-- Load reserved quantity from session map -->
+<th:block th:with="reservedMap=${session.reservedStock},
+reservedQty=${reservedMap != null and reservedMap[product.id] != null ? reservedMap[product.id] : 0},
+availableStock=${product.stock - reservedQty}">
+
+<p class="card-text text-muted">
+Available: <span th:text="${availableStock}"></span>
+</p>
+
+<!--If available stock > 0 -->
+<a th:if="${availableStock > 0}"
+th:href="@{'/user/add-to-cart/' + ${product.id}}"
+class="btn btn-primary btn-sm">
+Add to Cart
+</a>
+
+<!-- If out of stock -->
+<button th:if="${availableStock <= 0}" class="btn btn-secondary btn-sm" disabled>
+Out of Stock
+</button>
+</th:block>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body>
+</html>
+
+add-product.html
+----------------------------
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"&gt;
+<head>
+<title>Add/Edit Product</title>
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"&gt;
+</head>
+<body>
+<div class="container mt-5">
+<h2 th:text="${product.id == null ? 'Add Product' : 'Edit Product'}"></h2>
+<form th:action="@{/admin/product/save}" th:object="${product}" method="post" enctype="multipart/form-data">
+
+<input type="hidden" th:field="*{id}">
+<div class="mb-3">
+<label>Name</label>
+<input type="text" class="form-control" th:field="*{name}" required>
+</div>
+<div class="mb-3">
+<label>Description</label>
+<textarea class="form-control" th:field="*{description}" required></textarea>
+</div>
+<div class="mb-3">
+<label>Price</label>
+<input type="number" step="0.01" class="form-control" th:field="*{price}" required>
+</div>
+<div class="mb-3">
+<label>Stock</label>
+<input type="number" class="form-control" th:field="*{stock}" required>
+</div>
+<div class="mb-3">
+<label>Product Image</label>
+<input type="file" name="imageFile" class="form-control" required>
+</div>
+<button type="submit" class="btn btn-success">Save</button>
+<a href="/admin/dashboard" class="btn btn-secondary">Cancel</a>
+</form>
+</div>
+<div th:if="${param.error}" class="alert alert-danger">
+Product could not be saved. Please try again.
+</div>
+<div th:if="${param.success}" class="alert alert-info">
+Product has been saved successfully.
+</div>
+</body>
+</html>
+
+admin-orders.html
+------------------------------
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"&gt;
+<html>
+<head>
+<title>All Orders</title>
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"&gt;
+</head>
+<body>
+<div class="container mt-4">
+<h2>All Orders</h2>
+<a href="/admin/dashboard" class="btn btn-secondary mb-3">← Back to Dashboard</a>
+<div th:each="order : ${orders}" class="card mb-3">
+<div class="card-header">
+Order ID: <strong th:text="${order.id}"></strong> |
+User: <span th:text="${order.userEmail}"></span> |
+Date: <span th:text="${#temporals.format(order.orderDate, 'dd-MM-yyyy HH:mm')}"></span> |
+Total: ₹ <span th:text="${order.totalAmount}"></span>
+</div>
+<ul class="list-group list-group-flush">
+<li class="list-group-item" th:each="item : ${order.items}">
+<span th:text="${item.product.name}"></span> -
+₹<span th:text="${item.price}"></span> ×
+<span th:text="${item.quantity}"></span>
+</li>
+</ul>
+</div>
+</div>
+</body>
+</html>
+
+cart.html
+---------------
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"&gt;
+<html>
+<head>
+<title>Cart</title>
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"&gt;
+</head>
+<body>
+<div class="container mt-4">
+<h2>Your Shopping Cart</h2>
+<a href="/user/dashboard" class="btn btn-secondary mb-3">← Back to Products</a>
+<table class="table table-bordered">
+<thead>
+<tr>
+<th>#</th><th>Product</th><th>Price</th><th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr th:each="item, stat : ${cart}">
+<td th:text="${stat.index + 1}"></td>
+<td th:text="${item.name}"></td>
+<td th:text="${item.price}"></td>
+<td><a th:href="@{'/user/cart/remove/' + ${stat.index}}" class="btn btn-danger btn-sm">Remove</a></td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<td colspan="2"><strong>Total</strong></td>
+<td colspan="2" th:text="'₹ ' + ${total}"></td>
+</tr>
+
+<!-- Add below Total Row in cart.html -->
+<tr>
+<td colspan="4" class="text-end">
+<a href="/user/checkout" class="btn btn-success">Checkout</a>
+</td>
+</tr>
+
+</tfoot>
+</table>
+</div>
+</body>
+</html>
+
+order-histroy.html
+----------------------------
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"&gt;
+<html>
+<head>
+<title>Your Orders</title>
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css"&gt;
+</head>
+<body>
+<div class="container mt-4">
+<h2>Your Orders</h2>
+<a href="/user/dashboard" class="btn btn-secondary mb-3">← Back to Dashboard</a>
+<div th:each="order : ${orders}" class="card mb-3">
+<div class="card-header">
+Order ID: <strong th:text="${order.id}"></strong> |
+Date: <span th:text="${#temporals.format(order.orderDate, 'dd-MM-yyyy HH:mm')}"></span> |
+Total: ₹ <span th:text="${order.totalAmount}"></span>
+</div>
+<ul class="list-group list-group-flush">
+<li class="list-group-item" th:each="item : ${order.items}">
+<span th:text="${item.product.name}"></span> -
+₹<span th:text="${item.price}"></span> ×
+<span th:text="${item.quantity}"></span>
+</li>
+</ul>
+</div>
+</div>
+</body>
+</html>
+
